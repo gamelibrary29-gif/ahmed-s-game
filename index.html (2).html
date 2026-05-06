@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 مكتبة الألعاب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a28;
+    --card-hover: #20203a;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --accent4: #f9ca24;
+    --accent5: #00d2ff;
+    --text: #e8e8f0;
+    --muted: #7878a0;
+    --border: #2a2a40;
+    --glow: rgba(108,99,255,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated Background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(108,99,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255,101,132,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 50% 50%, rgba(67,233,123,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 60px 20px 40px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(108,99,255,0.05) 0%, transparent 100%);
+  }
+
+  .header-icon {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 10px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  header h1 {
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #6c63ff, #ff6584, #43e97b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    font-weight: 300;
+  }
+
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* Filters */
+  .filters {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 24px 30px;
+    justify-content: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filter-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    box-shadow: 0 0 20px var(--glow);
+  }
+
+  /* Search */
+  .search-wrap {
+    position: relative;
+    z-index: 10;
+    padding: 20px 30px 10px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .search-input {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    width: 100%;
+    max-width: 500px;
+    outline: none;
+    transition: border-color 0.3s;
+    text-align: right;
+  }
+
+  .search-input::placeholder { color: var(--muted); }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 15px var(--glow); }
+
+  /* Grid */
+  .games-grid {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 24px;
+    padding: 30px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  /* Card */
+  .game-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .game-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .game-card:hover {
+    transform: translateY(-8px) scale(1.01);
+    border-color: var(--card-accent, var(--accent));
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 30px var(--card-glow, var(--glow));
+  }
+
+  .game-card:hover::before { opacity: 1; }
+
+  /* Video Preview */
+  .video-container {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .video-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    pointer-events: none;
+    transition: transform 0.4s ease;
+  }
+
+  .game-card:hover .video-container iframe {
+    transform: scale(1.05);
+  }
+
+  .video-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(10,10,15,0.9) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transition: background 0.3s;
+  }
+
+  .play-btn {
+    width: 60px;
+    height: 60px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    border: 2px solid rgba(255,255,255,0.3);
+    transition: all 0.3s;
+    cursor: pointer;
+    z-index: 3;
+    pointer-events: all;
+  }
+
+  .play-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: scale(1.1);
+  }
+
+  .genre-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    z-index: 3;
+    font-weight: 600;
+  }
+
+  /* Card Body */
+  .card-body {
+    padding: 20px;
+  }
+
+  .card-header-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .game-icon {
+    font-size: 2.5rem;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .game-title-wrap { flex: 1; }
+
+  .game-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .game-subtitle {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* Rating */
+  .rating-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .stars {
+    display: flex;
+    gap: 2px;
+    font-size: 1rem;
+  }
+
+  .star { transition: transform 0.2s; }
+  .star:hover { transform: scale(1.3); }
+
+  .rating-score {
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--accent4);
+  }
+
+  .rating-count {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .age-badge {
+    margin-right: auto;
+    background: var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* Description */
+  .game-desc {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: #aaa8c8;
+    margin-bottom: 16px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .game-card.expanded .game-desc {
+    -webkit-line-clamp: unset;
+  }
+
+  /* Tags */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .tag {
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.25);
+    color: #9990ff;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+  }
+
+  /* Meta Info */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 14px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .meta-item { }
+  .meta-key {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .meta-val {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Card Footer */
+  .card-footer {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn-play {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), #8b85ff);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .btn-play:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(108,99,255,0.4);
+  }
+
+  .btn-more {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    transition: all 0.3s;
+  }
+
+  .btn-more:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 700px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.8) translateY(30px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-video {
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 24px 24px 0 0;
+    overflow: hidden;
+  }
+
+  .modal-video iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  .modal-body { padding: 28px; }
+
+  .modal-close {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 16px;
+  }
+
+  .close-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+  }
+
+  .close-btn:hover { background: var(--accent2); border-color: var(--accent2); color: white; }
+
+  .modal-title {
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .modal-full-desc {
+    font-size: 0.95rem;
+    line-height: 2;
+    color: #aaa8c8;
+    margin: 16px 0;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  /* No results */
+  .no-results {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+    font-size: 1.1rem;
+    display: none;
+    grid-column: 1/-1;
+  }
+
+  .no-results-icon { font-size: 3rem; margin-bottom: 10px; }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .games-grid { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
+    header { padding: 40px 16px 30px; }
+    .filters { padding: 16px; }
+  }
+
+  @media (max-width: 768px) {
+    .games-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="header-icon">🎮</span>
+  <h1>مكتبة الألعاب</h1>
+  <p>اكتشف أفضل الألعاب مع تعريفات تفصيلية وتقييمات دقيقة</p>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num">20</div><div class="stat-label">لعبة</div></div>
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">فئة</div></div>
+    <div class="stat"><div class="stat-num">⭐ 9.1</div><div class="stat-label">متوسط التقييم</div></div>
+  </div>
+</header>
+
+<div class="search-wrap">
+  <input class="search-input" type="text" id="searchInput" placeholder="🔍  ابحث عن لعبة..." oninput="filterGames()">
+</div>
+
+<div class="filters" id="filters">
+  <button class="filter-btn active" onclick="setFilter('all', this)">🎮 الكل</button>
+  <button class="filter-btn" onclick="setFilter('action', this)">⚔️ أكشن</button>
+  <button class="filter-btn" onclick="setFilter('rpg', this)">🧙 RPG</button>
+  <button class="filter-btn" onclick="setFilter('strategy', this)">♟️ استراتيجية</button>
+  <button class="filter-btn" onclick="setFilter('sports', this)">⚽ رياضة</button>
+  <button class="filter-btn" onclick="setFilter('horror', this)">👻 رعب</button>
+  <button class="filter-btn" onclick="setFilter('adventure', this)">🗺️ مغامرة</button>
+  <button class="filter-btn" onclick="setFilter('shooting', this)">🔫 إطلاق نار</button>
+  <button class="filter-btn" onclick="setFilter('racing', this)">🏎️ سباقات</button>
+</div>
+
+<div class="games-grid" id="gamesGrid">
+  <div class="no-results" id="noResults">
+    <div class="no-results-icon">🔍</div>
+    لا توجد ألعاب مطابقة للبحث
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <div class="modal-video"><iframe id="modalVideo" src="" allowfullscreen></iframe></div>
+    <div class="modal-body">
+      <div class="modal-close"><button class="close-btn" onclick="closeModalBtn()">✕</button></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="rating-row" id="modalRating"></div>
+      <div class="modal-full-desc" id="modalDesc"></div>
+      <div class="meta-grid" id="modalMeta"></div>
+      <div class="tags" id="modalTags"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  🎮 مكتبة الألعاب · جميع التقييمات بناءً على آراء اللاعبين · 2025
+</footer>
+
+<script>
+const games = [
+  {
+    id: 1, genre: "action", icon: "🕷️",
+    title: "Spider-Man 2", subtitle: "Insomniac Games · 2023",
+    rating: 9.3, ratingCount: "125,000",
+    age: "+16", platform: "PS5", year: "2023", mode: "فردي",
+    color: "#e63946", glow: "rgba(230,57,70,0.3)",
+    videoId: "yRNMtbJpJE0",
+    desc: "مغامرة بطولية استثنائية تجمع بين بيتر باركر وماليس موريلز في نيويورك الحيّة. اتحِد، قاتل، وخُض أكثر المعارك إثارةً مع أعداء خارقين.",
+    fullDesc: "Spider-Man 2 هي لعبة أكشن ومغامرة من تطوير Insomniac Games حصرية لجهاز PS5. تجمع اللعبة بين بطلين: بيتر باركر وماليس موريلز في مواجهة أعداء خارقين أبرزهم Kraven الصياد وKletus Kassidy المعروف بـ Carnage. تتميز بنظام تأرجح محسّن بشكل جذري، وخريطة نيويورك الموسّعة، وقصة عاطفية عميقة تتناول مواضيع الهوية والتضحية والصداقة.",
+    tags: ["أكشن", "مفتوح العالم", "بطل خارق", "PS5 حصري"],
+    meta: {المطوّر: "Insomniac", المنصة: "PlayStation 5", سنة الإصدار: "2023", نوع اللعب: "فردي"}
+  },
+  {
+    id: 2, genre: "rpg", icon: "⚔️",
+    title: "Elden Ring", subtitle: "FromSoftware · 2022",
+    rating: 9.6, ratingCount: "200,000",
+    age: "+17", platform: "متعدد", year: "2022", mode: "فردي/تعاوني",
+    color: "#f4a261", glow: "rgba(244,162,97,0.3)",
+    videoId: "E3Huy2cdih0",
+    desc: "ملحمة RPG مفتوحة العالم من صانعي Dark Souls. اكتشف Lands Between الشاسعة، واجه مخلوقات أسطورية، وابنِ أسطورتك الخاصة في عالم كتبه جورج R.R. مارتن.",
+    fullDesc: "Elden Ring هي لعبة دور وأكشن من تطوير FromSoftware وبالتعاون مع الروائي جورج R.R. مارتن في بناء عالمها. تجري أحداثها في عالم Lands Between المفتوح المليء بالأسرار والزنازين والمخلوقات الضخمة. اللعبة تتحدى اللاعب بصعوبتها الشهيرة لكنها تمنح إحساساً لا يضاهى عند تخطي كل عقبة. فازت بلقب لعبة العام 2022 من معظم الجوائز الكبرى.",
+    tags: ["RPG", "مفتوح العالم", "صعوبة عالية", "فانتازيا"],
+    meta: {المطوّر: "FromSoftware", المنصة: "PC / PS / Xbox", سنة الإصدار: "2022", نوع اللعب: "فردي/تعاون"}
+  },
+  {
+    id: 3, genre: "shooting", icon: "🔫",
+    title: "Call of Duty: MW3", subtitle: "Activision · 2023",
+    rating: 7.8, ratingCount: "89,000",
+    age: "+18", platform: "متعدد", year: "2023", mode: "متعدد اللاعبين",
+    color: "#2d6a4f", glow: "rgba(45,106,79,0.3)",
+    videoId: "iBOHp6kFdGY",
+    desc: "الجزء الثالث من السلسلة الأيقونية. قاتل في معارك متعددة اللاعبين متوترة وخُض مهمة قصصية مشوّقة تقودك حول العالم.",
+    fullDesc: "Call of Duty: Modern Warfare III هو الجزء الأحدث في السلسلة الأكثر مبيعاً في تاريخ الألعاب. يعود الشرير ماكاروف ليثير الفوضى في العالم، وعليك قيادة فريق Task Force 141 لإيقافه. تتميز اللعبة بوضع Multiplayer محسّن، وخرائط كلاسيكية أُعيدت بتصميم حديث، وضع Warzone الميداني المفتوح.",
+    tags: ["إطلاق نار", "متعدد اللاعبين", "حربي", "تكتيكي"],
+    meta: {المطوّر: "Sledgehammer", المنصة: "PC / PS / Xbox", سنة الإصدار: "2023", نوع اللعب: "متعدد اللاعبين"}
+  },
+  {
+    id: 4, genre: "sports", icon: "⚽",
+    title: "EA Sports FC 25", subtitle: "EA Sports · 2024",
+    rating: 8.1, ratingCount: "150,000",
+    age: "+3", platform: "متعدد", year: "2024", mode: "فردي/متعدد",
+    color: "#4361ee", glow: "rgba(67,97,238,0.3)",
+    videoId: "jv0jJjX6rT8",
+    desc: "الجيل الجديد من ألعاب كرة القدم. العب دوريات حقيقية، بنِ فريقك في Ultimate Team، وتحكّم في كل حركة بذكاء اصطناعي متطور.",
+    fullDesc: "EA Sports FC 25 هو خلف FIFA الشهير بعد انتهاء الشراكة مع الاتحاد الدولي. يُقدّم اللعبة أسلوباً أكثر واقعية مع محرك حركة HyperMotion V الجديد الذي يلتقط حركات اللاعبين الحقيقية. تشمل الأوضاع: Career Mode، Ultimate Team، VOLTA Football، والدوريات المحلية العالمية.",
+    tags: ["رياضة", "كرة قدم", "Ultimate Team", "ملاعب حقيقية"],
+    meta: {المطوّر: "EA Sports", المنصة: "جميع المنصات", سنة الإصدار: "2024", نوع اللعب: "فردي / متعدد"}
+  },
+  {
+    id: 5, genre: "adventure", icon: "🗿",
+    title: "The Legend of Zelda: TotK", subtitle: "Nintendo · 2023",
+    rating: 9.8, ratingCount: "180,000",
+    age: "+10", platform: "Switch", year: "2023", mode: "فردي",
+    color: "#43e97b", glow: "rgba(67,233,123,0.3)",
+    videoId: "uHGShqcAHlQ",
+    desc: "تحفة نينتندو الجديدة تأخذك فوق السماء وتحت الأرض في مملكة هايرول. ابنِ أدواتك، حلّ الألغاز، وواجه Ganondorf في معركة لن تنساها.",
+    fullDesc: "The Legend of Zelda: Tears of the Kingdom هي استمرار Breath of the Wild وتُعدّ واحدة من أفضل الألعاب في التاريخ. أضافت قدرات جديدة كـ Ultrahand وFuse وAscend التي تتيح بناء مركبات وأدوات معقدة. العالم يمتد الآن ليشمل السماء والأعماق السفلية، وقصة Zelda أعمق عاطفياً من أي جزء سابق.",
+    tags: ["مغامرة", "ألغاز", "مفتوح العالم", "Nintendo"],
+    meta: {المطوّر: "Nintendo EPD", المنصة: "Nintendo Switch", سنة الإصدار: "2023", نوع اللعب: "فردي"}
+  },
+  {
+    id: 6, genre: "horror", icon: "👻",
+    title: "Resident Evil 4 Remake", subtitle: "Capcom · 2023",
+    rating: 9.3, ratingCount: "95,000",
+    age: "+18", platform: "متعدد", year: "2023", mode: "فردي",
+    color: "#9d0208", glow: "rgba(157,2,8,0.3)",
+    videoId: "hJGAapagkEI",
+    desc: "إعادة تصوير مُبهرة للكلاسيكية المُخيفة. قاتل بقايا البشر المسيطَر عليهم، أنقِذ ابنة الرئيس، ونجُ من قرية الرعب في إسبانيا.",
+    fullDesc: "Resident Evil 4 Remake هو إعادة صنع شاملة للنسخة الأصلية الصادرة عام 2005. طوّرته شركة Capcom بمحرك RE Engine محققاً قفزة بصرية هائلة. يحتفظ بروح الأصل مع إضافة ميكانيكيات حديثة مثل التحرك خلال إطلاق النار والقتال بالسكين المطوّر. Leon S. Kennedy يعود بمظهر وأسلوب جديد كلياً.",
+    tags: ["رعب", "بقاء على قيد الحياة", "أكشن", "Remake"],
+    meta: {المطوّر: "Capcom", المنصة: "PC / PS / Xbox", سنة الإصدار: "2023", نوع اللعب: "فردي"}
+  },
+  {
+    id: 7, genre: "strategy", icon: "♟️",
+    title: "Civilization VII", subtitle: "Firaxis Games · 2025",
+    rating: 8.5, ratingCount: "42,000",
+    age: "+10", platform: "PC/Console", year: "2025", mode: "فردي/متعدد",
+    color: "#f72585", glow: "rgba(247,37,133,0.3)",
+    videoId: "FfpIkSJ8oAQ",
+    desc: "قُد حضارتك من العصر الحجري إلى الفضاء. تحالف أو احارب الأمم الأخرى، طوّر علومك وثقافتك، وابنِ إمبراطوريةً تصمد عبر العصور.",
+    fullDesc: "Civilization VII هو أحدث إصدارات السلسلة الاستراتيجية الأيقونية. يُقدّم نظام العصور الجديد الذي يتيح انتقال حضارتك بين فترات تاريخية مختلفة. أُضيفت ميكانيكيات قيادة متطورة تربط زعماء تاريخيين بحضارات مختلفة. الذكاء الاصطناعي أُعيد كتابته كلياً ليوفّر تحدياً حقيقياً.",
+    tags: ["استراتيجية", "دوري بالأدوار", "بناء", "تاريخ"],
+    meta: {المطوّر: "Firaxis", المنصة: "PC / PS5 / Xbox", سنة الإصدار: "2025", نوع اللعب: "فردي/متعدد"}
+  },
+  {
+    id: 8, genre: "action", icon: "🦸",
+    title: "Black Myth: Wukong", subtitle: "Game Science · 2024",
+    rating: 9.0, ratingCount: "160,000",
+    age: "+16", platform: "PC/PS5", year: "2024", mode: "فردي",
+    color: "#f4a261", glow: "rgba(244,162,97,0.3)",
+    videoId: "uUEPFphHXm0",
+    desc: "أول لعبة AAA صينية تُبهر العالم. خُض رحلة القرد الأسطوري عبر مناظر طبيعية آسرة وقاتل أعداء ضخمين مستوحين من الميثولوجيا الصينية.",
+    fullDesc: "Black Myth: Wukong هي لعبة أكشن-RPG مستوحاة من الرواية الكلاسيكية الصينية 'رحلة إلى الغرب'. طوّرتها Game Science الصينية وأُطلقت عام 2024 لتصدم العالم بجمالها البصري المذهل على محرك Unreal Engine 5. اللاعب يجسّد الوريث المقدر الذي يسافر عبر الصين الأسطورية لاكتشاف حقيقة Sun Wukong.",
+    tags: ["أكشن", "RPG", "أسطورة صينية", "AAA"],
+    meta: {المطوّر: "Game Science", المنصة: "PC / PlayStation 5", سنة الإصدار: "2024", نوع اللعب: "فردي"}
+  },
+  {
+    id: 9, genre: "rpg", icon: "🌌",
+    title: "Baldur's Gate 3", subtitle: "Larian Studios · 2023",
+    rating: 9.8, ratingCount: "210,000",
+    age: "+18", platform: "PC/PS5", year: "2023", mode: "فردي/تعاوني",
+    color: "#7b2d8b", glow: "rgba(123,45,139,0.3)",
+    videoId: "s8MrKnU4iDs",
+    desc: "أفضل RPG في التاريخ. أنشئ شخصيتك، اتخذ قرارات تُغيّر مسار العالم، وعش قصة D&D لا حدود لها مع أصدقائك.",
+    fullDesc: "Baldur's Gate 3 من تطوير Larian Studios هي لعبة RPG دور حصلت على لقب لعبة العام من غالبية المنصات عام 2023. تتيح اللعبة حرية مطلقة في اتخاذ القرارات حيث كل اختيار له عواقب حقيقية على القصة والشخصيات. اللعبة تحتوي على أكثر من 174 ساعة من المحتوى المُدوَّب، وإمكانية اللعب التعاوني حتى 4 لاعبين.",
+    tags: ["RPG", "قرارات تفاعلية", "D&D", "تعاوني"],
+    meta: {المطوّر: "Larian Studios", المنصة: "PC / PlayStation 5", سنة الإصدار: "2023", نوع اللعب: "فردي / تعاوني"}
+  },
+  {
+    id: 10, genre: "racing", icon: "🏎️",
+    title: "Gran Turismo 7", subtitle: "Polyphony Digital · 2022",
+    rating: 8.7, ratingCount: "78,000",
+    age: "+3", platform: "PS4/PS5", year: "2022", mode: "فردي/متعدد",
+    color: "#00d2ff", glow: "rgba(0,210,255,0.3)",
+    videoId: "L55V7O8t_X4",
+    desc: "الموسوعة الكاملة لعشّاق السيارات. أكثر من 400 سيارة مُصوَّرة بدقة مذهلة، مضمار حقيقية حول العالم، وتجربة قيادة لا مثيل لها.",
+    fullDesc: "Gran Turismo 7 هي أيقونة ألعاب السيارات على PlayStation. طوّرتها Polyphony Digital بقيادة Kazunori Yamauchi. تضم أكثر من 420 سيارة مُصوَّرة بدقة مذهلة مع محاكاة فيزيائية متقنة. تدعم دعم تقنية PS VR2 للغمر الكامل، وتُعدّ تجربة أشبه بمتحف سيارات تفاعلي.",
+    tags: ["سباقات", "سيارات", "محاكاة", "VR"],
+    meta: {المطوّر: "Polyphony Digital", المنصة: "PS4 / PS5", سنة الإصدار: "2022", نوع اللعب: "فردي / متعدد"}
+  },
+  {
+    id: 11, genre: "action", icon: "🩸",
+    title: "God of War: Ragnarök", subtitle: "Santa Monica Studio · 2022",
+    rating: 9.5, ratingCount: "195,000",
+    age: "+18", platform: "PS4/PS5", year: "2022", mode: "فردي",
+    color: "#c1121f", glow: "rgba(193,18,31,0.3)",
+    videoId: "EE-4GvjKcfs",
+    desc: "عودة كريتوس وأتريوس في أعظم مغامراتهم. واجه آلهة النورس القديمة، اكتشف أسرار الأقدار، وحضِّر للمعركة الفاصلة النهائية.",
+    fullDesc: "God of War Ragnarök هي تكملة لـ God of War 2018 وتُعدّ من أفضل الألعاب في تاريخ PlayStation. تستمر قصة كريتوس وابنه أتريوس وهما يواجهان Fimbulwinter وإله الرعد Thor. اللعبة توسّع العوالم التسعة النورسية لتتيح استكشاف مناطق لم تُزَر من قبل، مع تطوير عميق في العلاقة بين الأب والابن.",
+    tags: ["أكشن", "أسطورة نورسية", "قتال", "قصة عاطفية"],
+    meta: {المطوّر: "Santa Monica", المنصة: "PS4 / PS5", سنة الإصدار: "2022", نوع اللعب: "فردي"}
+  },
+  {
+    id: 12, genre: "shooting", icon: "🌀",
+    title: "Destiny 2: The Final Shape", subtitle: "Bungie · 2024",
+    rating: 8.9, ratingCount: "110,000",
+    age: "+16", platform: "متعدد", year: "2024", mode: "تعاوني",
+    color: "#3a86ff", glow: "rgba(58,134,255,0.3)",
+    videoId: "SKNb-5C_mPs",
+    desc: "الخاتمة الملحمية لقصة الضوء والظلام. قاتل كـ Guardian، اكسب قدرات جديدة، وخُض أقوى مداهمات في تاريخ سلسلة Destiny.",
+    fullDesc: "Destiny 2: The Final Shape هو التوسعة الأخيرة الكبرى في قصة Light & Darkness Saga التي بدأت منذ 2014. تأخذك داخل The Traveler لأول مرة لمواجهة The Witness في معركة نهائية حاسمة. الـ Prismatic subclass الجديدة تمزج قدرات من فئات متعددة لأول مرة، وتُقدّم المداهمات الجديدة من أعقد ما أنتجته Bungie.",
+    tags: ["إطلاق نار", "MMO", "تعاوني", "خيال علمي"],
+    meta: {المطوّر: "Bungie", المنصة: "PC / PS / Xbox", سنة الإصدار: "2024", نوع اللعب: "تعاوني"}
+  },
+  {
+    id: 13, genre: "horror", icon: "🌊",
+    title: "Alan Wake 2", subtitle: "Remedy Entertainment · 2023",
+    rating: 9.0, ratingCount: "67,000",
+    age: "+17", platform: "متعدد", year: "2023", mode: "فردي",
+    color: "#240046", glow: "rgba(36,0,70,0.4)",
+    videoId: "OGGjBkAy4m0",
+    desc: "تحفة نفسية مرعبة. الكاتب آلان ويك عالق بين البُعد المظلم، وعميلة FBI تحقق في جرائم غريبة. لعبة تمزج الواقع بالخيال بطريقة فريدة.",
+    fullDesc: "Alan Wake 2 هي تحفة Remedy Entertainment وواحدة من أكثر الألعاب إبداعاً في السنوات الأخيرة. تُقدّم سردين متوازيين: Alan Wake العالق في Dark Place يكتب روايته للهروب، وSaga Anderson المحققة الفيدرالية التي تستقصي جرائم طقوسية. اللعبة تدمج الفيديو الحي مع الجرافيكس بأسلوب لم يُرَ من قبل.",
+    tags: ["رعب نفسي", "سرد قصصي", "غموض", "فن سينمائي"],
+    meta: {المطوّر: "Remedy", المنصة: "PC / PS5 / Xbox", سنة الإصدار: "2023", نوع اللعب: "فردي"}
+  },
+  {
+    id: 14, genre: "strategy", icon: "🏰",
+    title: "Age of Empires IV", subtitle: "Relic Entertainment · 2021",
+    rating: 8.3, ratingCount: "55,000",
+    age: "+12", platform: "PC", year: "2021", mode: "فردي/متعدد",
+    color: "#e76f51", glow: "rgba(231,111,81,0.3)",
+    videoId: "X5h3iiHOWZA",
+    desc: "أسطورة استراتيجية الوقت الفعلي تعود بأبهى حللها. قُد حضارات تاريخية عريقة، طوّر جيوشك، وامحُ أعداءك من الخريطة.",
+    fullDesc: "Age of Empires IV هو الجزء الرابع من سلسلة الاستراتيجية الأشهر في تاريخ الكمبيوتر. طوّرته Relic Entertainment ونشرته Microsoft عام 2021. يُقدّم 8 حضارات قابلة للعب تضم المغول والعباسيين والصينيين والإنجليز وغيرهم. كل حضارة تُلعب بأسلوب فريد مع وثائقيات تاريخية حقيقية تُشرح خلال اللعب.",
+    tags: ["استراتيجية", "وقت فعلي", "تاريخ", "تعدد حضارات"],
+    meta: {المطوّر: "Relic Entertainment", المنصة: "PC / Xbox", سنة الإصدار: "2021", نوع اللعب: "فردي / متعدد"}
+  },
+  {
+    id: 15, genre: "rpg", icon: "🐉",
+    title: "Dragon's Dogma 2", subtitle: "Capcom · 2024",
+    rating: 8.6, ratingCount: "72,000",
+    age: "+16", platform: "متعدد", year: "2024", mode: "فردي",
+    color: "#ff6b35", glow: "rgba(255,107,53,0.3)",
+    videoId: "w-kKnpD-jCk",
+    desc: "مغامرة RPG حرّة لا حدود لها. خُض عالماً ضخماً مع رفاقك من الـ Pawns، تسلّق التنانين والعمالقة، وأثّر على العالم بقراراتك.",
+    fullDesc: "Dragon's Dogma 2 هو تكملة اللعبة الكلاسيكية من 2012 التي اكتسبت قاعدة جماهيرية واسعة. اللعبة تُقدّم نظام Pawn الفريد حيث يصنع كل لاعب رفيقاً يمكن استعارته من لاعبين آخرين حول العالم. العالم المفتوح ديناميكي بالكامل حيث الأعداء يتفاعلون مع بعضهم وبيئتهم بشكل مستقل.",
+    tags: ["RPG", "مفتوح العالم", "تنانين", "فانتازيا"],
+    meta: {المطوّر: "Capcom", المنصة: "PC / PS5 / Xbox", سنة الإصدار: "2024", نوع اللعب: "فردي"}
+  },
+  {
+    id: 16, genre: "adventure", icon: "🚀",
+    title: "Starfield", subtitle: "Bethesda · 2023",
+    rating: 7.5, ratingCount: "130,000",
+    age: "+16", platform: "PC/Xbox", year: "2023", mode: "فردي",
+    color: "#0077b6", glow: "rgba(0,119,182,0.3)",
+    videoId: "84LB0f7PXNE",
+    desc: "أول RPG فضائي من Bethesda. استكشف أكثر من 1000 كوكب، ابنِ سفينتك الخاصة، وانضم لفصائل قوية في مجرّة الألفية الجديدة.",
+    fullDesc: "Starfield هو أول IP جديد كلياً من Bethesda خلال 25 عاماً. تجري أحداثه في المستقبل البعيد حيث يستوطن البشر النظام الشمسي. اللاعب يبدأ عامل مناجم قبل أن يرتبط بمنظمة Constellation التي تبحث عن قطع أثرية فضائية غامضة. اللعبة تُقدّم بناء سفن لا محدوداً وتخصيص شخصية مرن.",
+    tags: ["مغامرة", "خيال علمي", "مفتوح العالم", "فضاء"],
+    meta: {المطوّر: "Bethesda", المنصة: "PC / Xbox Series", سنة الإصدار: "2023", نوع اللعب: "فردي"}
+  },
+  {
+    id: 17, genre: "action", icon: "🌿",
+    title: "Hogwarts Legacy", subtitle: "Avalanche Software · 2023",
+    rating: 8.4, ratingCount: "175,000",
+    age: "+12", platform: "متعدد", year: "2023", mode: "فردي",
+    color: "#6a4c93", glow: "rgba(106,76,147,0.3)",
+    videoId: "1O6Qstncpnc",
+    desc: "عيش حلمك داخل هوغوورتس. تعلّم السحر، استكشف القصر الأسطوري، وواجه تهديداً ظلامياً في عالم هاري بوتر اللافت.",
+    fullDesc: "Hogwarts Legacy هي لعبة RPG أكشن تجري أحداثها في القرن التاسع عشر بعالم Harry Potter. تتيح للاعب تجسيد طالب/طالبة سحر في هوغوورتس يمتلك قدرة نادرة على إدراك سحر قديم. يستكشف اللاعب القصر بكل تفاصيله، ويتعلم التعاويذ ويركب الكائنات الأسطورية في عالم مفتوح واسع.",
+    tags: ["أكشن", "RPG", "هاري بوتر", "سحر"],
+    meta: {المطوّر: "Avalanche Software", المنصة: "جميع المنصات", سنة الإصدار: "2023", نوع اللعب: "فردي"}
+  },
+  {
+    id: 18, genre: "shooting", icon: "🤖",
+    title: "Helldivers 2", subtitle: "Arrowhead Game Studios · 2024",
+    rating: 8.8, ratingCount: "88,000",
+    age: "+17", platform: "PC/PS5", year: "2024", mode: "تعاوني",
+    color: "#ffb703", glow: "rgba(255,183,3,0.3)",
+    videoId: "QCdymHnEwrQ",
+    desc: "قاتل من أجل الديمقراطية! انضم لـ Helldivers وخُض معارك تعاونية ضد الحشرات العملاقة والآليين الغازين في تجربة فوضوية لا تُنسى.",
+    fullDesc: "Helldivers 2 هو مفاجأة 2024 الكبرى. لعبة تعاونية من منظور الشخص الثالث تضع 4 لاعبين في مهمات انتحارية لحماية 'الديمقراطية المُدارة'. الـ Stratagems نظام فريد لاستدعاء الأسلحة والمركبات بإدخال مجموعات أزرار معينة تحت ضغط القتال. المجتمع يُشكّل القصة بشكل جماعي.",
+    tags: ["إطلاق نار", "تعاوني", "فوضوي", "خيال علمي"],
+    meta: {المطوّر: "Arrowhead", المنصة: "PC / PlayStation 5", سنة الإصدار: "2024", نوع اللعب: "تعاوني 4 لاعبين"}
+  },
+  {
+    id: 19, genre: "sports", icon: "🏀",
+    title: "NBA 2K25", subtitle: "2K Sports · 2024",
+    rating: 7.9, ratingCount: "62,000",
+    age: "+3", platform: "متعدد", year: "2024", mode: "فردي/متعدد",
+    color: "#e85d04", glow: "rgba(232,93,4,0.3)",
+    videoId: "UVNHp1YXHC8",
+    desc: "أعمق تجربة كرة سلة رقمية. العب بأسلوب نجومك المفضلين، ابنِ مجدك في وضع MyCareer، وسيطر على الملعب في MyTeam.",
+    fullDesc: "NBA 2K25 هو أحدث إصدارات سلسلة كرة السلة الأشهر. يُقدّم محرك ProPLAY المُحسّن الذي يحول لقطات حقيقية من النجوم مباشرة لحركات داخل اللعبة. وضع MyCareer يتيح بناء لاعب من الصفر وصولاً للـ NBA بقصة سينمائية. وضع The City أصبح أكبر وأكثر حيوية.",
+    tags: ["رياضة", "كرة سلة", "NBA", "MyCareer"],
+    meta: {المطوّر: "Visual Concepts", المنصة: "جميع المنصات", سنة الإصدار: "2024", نوع اللعب: "فردي / متعدد"}
+  },
+  {
+    id: 20, genre: "adventure", icon: "🌊",
+    title: "Avatar: Frontiers of Pandora", subtitle: "Ubisoft · 2023",
+    rating: 7.6, ratingCount: "48,000",
+    age: "+16", platform: "متعدد", year: "2023", mode: "فردي/تعاوني",
+    color: "#06d6a0", glow: "rgba(6,214,160,0.3)",
+    videoId: "Y7xDGDw_5HU",
+    desc: "اغمر نفسك في جمال باندورا الأخّاذ. جسّد نا'فياً، استكشف غابات بيولومينيسنت ساحرة، وقاتل قوات RDA الغازية من أجل حرية كوكبك.",
+    fullDesc: "Avatar: Frontiers of Pandora هي لعبة أكشن-مغامرة من تطوير Massive Entertainment بترخيص من فيلم Avatar لجيمس كاميرون. تُقدّم منظور الشخص الأول داخل باندورا بتصوير بصري مذهل على Snowdrop Engine. اللاعب يجسّد نا'فياً من قبيلة الغرب يناضل لاستعادة أرضه من شركة RDA.",
+    tags: ["مغامرة", "أكشن", "Avatar", "مفتوح العالم"],
+    meta: {المطوّر: "Massive Entertainment", المنصة: "PC / PS5 / Xbox", سنة الإصدار: "2023", نوع اللعب: "فردي / تعاوني"}
+  }
+];
+
+let activeFilter = 'all';
+
+function renderStars(rating) {
+  const full = Math.floor(rating / 2);
+  const half = (rating / 2) - full >= 0.5 ? 1 : 0;
+  const empty = 5 - full - half;
+  return '⭐'.repeat(full) + (half ? '🌟' : '') + '☆'.repeat(empty);
+}
+
+function buildCard(g) {
+  return `
+    <div class="game-card" data-genre="${g.genre}" data-title="${g.title.toLowerCase()}"
+         style="--card-accent: ${g.color}; --card-glow: ${g.glow};"
+         onclick="openModal(${g.id})">
+      <div class="video-container">
+        <iframe src="https://www.youtube.com/embed/${g.videoId}?autoplay=0&mute=1&controls=0&loop=1&rel=0" 
+                loading="lazy" allowfullscreen></iframe>
+        <div class="video-overlay">
+          <div class="play-btn" onclick="event.stopPropagation(); playVideo(${g.id}, '${g.videoId}')">▶</div>
+        </div>
+        <div class="genre-badge">${getGenreLabel(g.genre)}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-header-row">
+          <div class="game-icon">${g.icon}</div>
+          <div class="game-title-wrap">
+            <div class="game-title">${g.title}</div>
+            <div class="game-subtitle">${g.subtitle}</div>
+          </div>
+        </div>
+        <div class="rating-row">
+          <div class="stars">${renderStars(g.rating)}</div>
+          <div class="rating-score">${g.rating}</div>
+          <div class="rating-count">(${g.ratingCount})</div>
+          <div class="age-badge">${g.age}</div>
+        </div>
+        <div class="game-desc">${g.desc}</div>
+        <div class="tags">${g.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        <div class="card-footer">
+          <button class="btn-play" onclick="event.stopPropagation(); openModal(${g.id})">
+            🎮 عرض التفاصيل
+          </button>
+          <button class="btn-more" onclick="event.stopPropagation(); openModal(${g.id})">
+            ▶ فيديو
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getGenreLabel(g) {
+  const map = {action:'⚔️ أكشن', rpg:'🧙 RPG', strategy:'♟️ استراتيجية', sports:'⚽ رياضة', horror:'👻 رعب', adventure:'🗺️ مغامرة', shooting:'🔫 إطلاق نار', racing:'🏎️ سباقات'};
+  return map[g] || g;
+}
+
+function renderAll() {
+  const grid = document.getElementById('gamesGrid');
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let count = 0;
+  let html = '<div class="no-results" id="noResults"><div class="no-results-icon">🔍</div>لا توجد ألعاب مطابقة للبحث</div>';
+  games.forEach(g => {
+    const matchFilter = activeFilter === 'all' || g.genre === activeFilter;
+    const matchSearch = g.title.toLowerCase().includes(search) || g.desc.includes(search) || g.tags.join(' ').includes(search);
+    if (matchFilter && matchSearch) { html += buildCard(g); count++; }
+  });
+  grid.innerHTML = html;
+  document.getElementById('noResults').style.display = count === 0 ? 'block' : 'none';
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAll();
+}
+
+function filterGames() { renderAll(); }
+
+function openModal(id) {
+  const g = games.find(x => x.id === id);
+  if (!g) return;
+  document.getElementById('modalVideo').src = `https://www.youtube.com/embed/${g.videoId}?autoplay=1&rel=0`;
+  document.getElementById('modalTitle').innerHTML = `${g.icon} ${g.title}`;
+  document.getElementById('modalRating').innerHTML = `
+    <div class="stars">${renderStars(g.rating)}</div>
+    <div class="rating-score">${g.rating}/10</div>
+    <div class="rating-count">(${g.ratingCount} تقييم)</div>
+    <div class="age-badge">${g.age}</div>`;
+  document.getElementById('modalDesc').textContent = g.fullDesc;
+  let metaHtml = '';
+  Object.entries(g.meta).forEach(([k,v]) => {
+    metaHtml += `<div class="meta-item"><div class="meta-key">${k}</div><div class="meta-val">${v}</div></div>`;
+  });
+  document.getElementById('modalMeta').innerHTML = metaHtml;
+  document.getElementById('modalTags').innerHTML = g.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModalBtn() {
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('modalVideo').src = '';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) closeModalBtn();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalBtn(); });
+
+document.addEventListener('DOMContentLoaded', function() {
+  renderAll();
+});
+</script>
+</body>
+</html>
